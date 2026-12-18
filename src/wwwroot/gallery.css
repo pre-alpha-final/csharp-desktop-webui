@@ -1,6 +1,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; font: 14px/1.4 "Segoe UI", sans-serif; background: #f5f6fa; }
 .gallery {
+    --teal: #008578;
     --canvas: #f4f6fb;
     --panel: #fff;
     --text: #192238;
@@ -221,7 +222,7 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 8px
 @media (max-width: 660px) {
     main { grid-template-columns: minmax(0,1fr); }
     .bar { gap: 8px; }
-    .bar span { display: none; }
+    .reset span, .theme span { display: none; }
     h1 { font-size: 18px; }
     .logo { transform: scale(.85); }
     .theme { width: 76px; }

@@ -15,7 +15,7 @@ public partial class Gallery
     private static readonly string[] Alignments = ["Left", "Center", "Right"];
     private static readonly Dictionary<string, string> Colors = new()
     {
-        ["Violet"] = "#6751e8", ["Blue"] = "#2563eb", ["Teal"] = "#008578",
+        ["Violet"] = "#6751e8", ["Blue"] = "#2563eb", ["Teal"] = "var(--teal)",
         ["Orange"] = "#cc540b", ["Rose"] = "#d73468", ["Slate"] = "#485a72"
     };
     private static readonly Dictionary<string, string> Alerts = new()
@@ -24,11 +24,31 @@ public partial class Gallery
         ["Error"] = "Unable to save changes."
     };
 
+    private enum Design { Standard, Sketchy, Matrix }
+    private static readonly Design[] Designs = Enum.GetValues<Design>();
+
+    // Keep each theme's color and shape when switching between previews.
+    private sealed class ThemeSettings(Design design)
+    {
+        public string Accent { get; set; } = design switch
+        {
+            Design.Matrix => "Teal",
+            Design.Sketchy => "Blue",
+            _ => "Violet"
+        };
+        public int Radius { get; set; } = design == Design.Matrix ? 2 : 8;
+    }
+
+    private readonly Dictionary<Design, ThemeSettings> settings =
+        Designs.ToDictionary(item => item, item => new ThemeSettings(item));
+    private Design design = Design.Standard;
+    private ThemeSettings Appearance => settings[design];
+
     private bool dark, compact, animate, reveal, bold, italic, underline, liked, running;
     private string name = "", password = "", message = "", language = "", size = "", alignment = "";
-    private string accent = "", status = "", toastType = "";
+    private string status = "", toastType = "";
     private string? toast;
-    private int quantity, radius, progress, resetVersion;
+    private int quantity, progress, resetVersion;
     private CancellationTokenSource? runTimer, toastTimer;
 
     protected override void OnInitialized() => Reset();
@@ -48,18 +68,17 @@ public partial class Gallery
         size = Sizes[1];
         alignment = Alignments[0];
         quantity = 3;
-        accent = Colors["Violet"];
-        radius = 8;
+        settings[design] = new ThemeSettings(design);
         progress = 64;
         status = "Success";
     }
 
     private static string Pressed(bool value) => value ? "true" : "false";
 
-    private void SetTheme(bool useDark)
+    private void SetDark(bool useDark)
     {
         dark = useDark;
-        Theme.SetDark(dark);
+        WindowTheme.SetDark(dark);
     }
 
     private Task Copy()

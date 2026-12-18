@@ -1,18 +1,30 @@
-@inject WindowTheme Theme
+@inject WindowTheme WindowTheme
 @implements IDisposable
 
-<div class="gallery @(dark ? "dark" : "") @(compact ? "compact" : "") @(animate ? "" : "still")"
-     style="--accent:@accent; --radius:@(radius)px">
+<div data-theme="@design" data-accent="@Appearance.Accent" class="gallery @(dark ? "dark" : "") @(compact ? "compact" : "") @(animate ? "" : "still")"
+     style="--accent:@Colors[Appearance.Accent]; --radius:@(Appearance.Radius)px">
+    @if (design == Design.Matrix)
+    {
+        <CodeRain />
+    }
     <header>
         <div class="bar">
             <div class="logo" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
             <h1>Control gallery</h1>
+            <div class="segments designs" role="group" aria-label="Theme">
+                @foreach (var item in Designs)
+                {
+                    <button aria-pressed="@Pressed(design == item)" @onclick="() => design = item">
+                        <Icon Name="@item.ToString()" Size="16" />@item
+                    </button>
+                }
+            </div>
             <button class="reset" @onclick="Reset" title="Reset all controls" aria-label="Reset all controls">
                 <Icon Name="reset" Size="16" /><span>Reset all</span>
             </button>
             <div class="segments theme" role="group" aria-label="Color mode">
-                <button aria-pressed="@Pressed(!dark)" @onclick="() => SetTheme(false)" aria-label="Light mode"><Icon Name="sun" Size="16" /><span>Light</span></button>
-                <button aria-pressed="@Pressed(dark)" @onclick="() => SetTheme(true)" aria-label="Dark mode"><Icon Name="moon" Size="16" /><span>Dark</span></button>
+                <button aria-pressed="@Pressed(!dark)" @onclick="() => SetDark(false)" aria-label="Light mode"><Icon Name="sun" Size="16" /><span>Light</span></button>
+                <button aria-pressed="@Pressed(dark)" @onclick="() => SetDark(true)" aria-label="Dark mode"><Icon Name="moon" Size="16" /><span>Dark</span></button>
             </div>
         </div>
     </header>
@@ -121,15 +133,15 @@
                         @foreach (var color in Colors)
                         {
                             <button style="--swatch:@color.Value" aria-label="@color.Key" title="@color.Key"
-                                    aria-pressed="@Pressed(accent == color.Value)" @onclick="() => accent = color.Value">
-                                @if (accent == color.Value) { <Icon Name="tick" Size="16" /> }
+                                    aria-pressed="@Pressed(Appearance.Accent == color.Key)" @onclick="() => Appearance.Accent = color.Key">
+                                @if (Appearance.Accent == color.Key) { <Icon Name="tick" Size="16" /> }
                             </button>
                         }
                     </div>
                 </div>
                 <label>
-                    <span class="row">Corner radius <output>@radius px</output></span>
-                    <input type="range" min="0" max="20" @bind="radius" @bind:event="oninput" style="--fill:@(radius * 5)%" />
+                    <span class="row">Corner radius <output>@Appearance.Radius px</output></span>
+                    <input type="range" min="0" max="20" @bind="Appearance.Radius" @bind:event="oninput" style="--fill:@(Appearance.Radius * 5)%" />
                 </label>
                 <div class="toggles">
                     <label class="row">Animations<input type="checkbox" role="switch" @bind="animate" /></label>

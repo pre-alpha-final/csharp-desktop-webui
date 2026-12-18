@@ -1,0 +1,21 @@
+<div class="rain" aria-hidden="true">
+    @for (int i = 0; i < Streams.Length; i++)
+    {
+        <span style="animation-delay:-@(i * 13 % 47)s; animation-duration:@(11 + i * 7 % 13)s">@Streams[i]</span>
+    }
+</div>
+
+@code {
+    private static readonly string[] Streams = CreateStreams();
+
+    private static string[] CreateStreams()
+    {
+        const string symbols = "01001101ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱｹﾒｴｶｷﾑﾕﾗ789Z<>:+= ";
+        var random = new Random(23);
+        return Enumerable.Range(0, 64)
+            .Select(_ => new string(random.GetItems(symbols.AsSpan(), random.Next(12, 36))))
+            .ToArray();
+    }
+
+    protected override bool ShouldRender() => false;
+}
