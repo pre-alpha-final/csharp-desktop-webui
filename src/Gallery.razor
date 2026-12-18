@@ -1,7 +1,7 @@
 @inject WindowTheme WindowTheme
 @implements IDisposable
 
-<div data-theme="@design" data-accent="@Appearance.Accent" class="gallery @(dark ? "dark" : "") @(compact ? "compact" : "") @(animate ? "" : "still")"
+<div data-theme="@design" data-accent="@Appearance.Accent" class="control-theme gallery @(dark ? "dark" : "") @(compact ? "compact" : "") @(animate ? "" : "still")"
      style="--accent:@Colors[Appearance.Accent]; --radius:@(Appearance.Radius)px">
     @if (design == Design.Matrix)
     {

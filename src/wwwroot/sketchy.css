@@ -1,0 +1,108 @@
+/* Sketchy */
+@font-face {
+    font-family: "Cabin Sketch";
+    src: url("fonts/cabin-sketch-bold.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+@font-face {
+    font-family: Neucha;
+    src: url("fonts/neucha.woff2") format("woff2");
+    font-display: swap;
+}
+.control-theme[data-theme=Sketchy] {
+    --accent: #2563eb;
+    --canvas: #f4f1e7;
+    --panel: #fffef8;
+    --text: #23242a;
+    --ink: #30323b;
+    --muted: #4a5060;
+    --quiet: #636a7a;
+    --line: #35373a;
+    --edge: #4b4d52;
+    --subtle: #f1efe6;
+    --input: #fffef9;
+    --raised: #fff1a7;
+    --graph: #62779d24;
+    --pencil: #24233140;
+    --bend: calc(3px + var(--radius) * 2);
+    --sketch: 36% var(--radius) 30% var(--radius) / var(--radius) 38% var(--radius) 40%;
+    font: 16px/1.2 Neucha, "Segoe Print", cursive;
+    background-image: linear-gradient(var(--graph) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--graph) 1px, transparent 1px);
+    background-size: 19px 19px;
+
+    &.dark {
+        --canvas: #1d2328;
+        --panel: #272e33;
+        --text: #fffbea;
+        --ink: #edece3;
+        --muted: #ccd1d0;
+        --quiet: #acb8bd;
+        --line: #dddacc;
+        --edge: #bdc0b9;
+        --subtle: #373e42;
+        --input: #24292c;
+        --raised: #5a5032;
+        --graph: #add1d518;
+        --pencil: #0007;
+    }
+    header { border-bottom: 2px solid var(--line); }
+    h1, h2 { font-family: "Cabin Sketch", "Segoe Print", cursive; font-weight: 700; }
+    h1 { font-size: 28px; transform: rotate(-1.5deg); }
+    h2 { font-size: 23px; letter-spacing: 0; }
+    h2 i, .logo b {
+        border: 2px solid var(--ink);
+        border-radius: 35% 12% 22% 14% / 12% 30% 16% 25%;
+        transform: rotate(-6deg);
+        filter: none;
+    }
+    .logo b:nth-child(2) { transform: rotate(12deg); opacity: 1; background: var(--raised); }
+    .logo b:nth-child(3) { background: var(--panel); }
+    .card {
+        border: 2px solid var(--line);
+        border-radius: var(--bend) 5px 25px 6px / 6px var(--bend) 5px 30px;
+        box-shadow: 3px 4px 0 var(--pencil);
+        padding: calc(var(--pad) - 1px);
+    }
+    .card:nth-child(even) { border-radius: 5px 26px 6px var(--bend) / var(--bend) 6px 25px 5px; }
+    .field, .outline, .stepper, .segments, .primary, .notice, .toast {
+        border: 2px solid var(--edge);
+        border-radius: var(--sketch);
+        box-shadow: none;
+    }
+    .segments { padding: 2px 4px; }
+    .segments button[aria-pressed=true], .sample {
+        color: var(--text);
+        background: linear-gradient(-1.1deg, transparent 9%, var(--raised) 10% 89%, transparent 90%);
+        border-radius: var(--sketch);
+        box-shadow: none;
+    }
+    .segments button[aria-pressed=true] { text-decoration: underline wavy var(--focus) 1px; text-underline-offset: 3px; }
+    .field:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .primary, .outline { box-shadow: 2px 2px 0 var(--pencil); }
+    .primary { border-color: var(--ink); }
+    .notice { border-color: var(--tone); }
+    .statuses button { border-radius: var(--sketch); }
+    .statuses button[aria-pressed=true] { outline: 1.5px solid currentColor; }
+    button, .field, .segments button, .options label, .toggles label, .days button, .notice { font-size: 16px; }
+    .caption, label, legend { font-size: 16px; line-height: 18px; }
+    .statuses button, .days span, .month .link, .row output { font-size: 14px; }
+    .options label, .toggles label, .days button { font-weight: 400; }
+    .month strong { font-size: 18px; }
+    input[type=checkbox]:not([role]) { border-width: 2px; border-radius: 20% 8% 28% 10%; }
+    .swatches button, .days button[aria-pressed=true] {
+        border-radius: 44% 56% 43% 57% / 55% 40% 60% 45%;
+        border: 1.5px solid var(--line);
+    }
+    .days button[aria-pressed=true] { transform: rotate(-7deg); }
+    progress { height: 11px; border: 1.5px solid var(--line); border-radius: var(--sketch); }
+    progress::-webkit-progress-value {
+        background: repeating-linear-gradient(-55deg, var(--accent) 0 3px, transparent 3px 4px);
+    }
+    .toggles { border-top: 1px dashed var(--quiet); }
+    input[role=switch] { outline: 1px solid var(--edge); border-radius: 40% 50% 35% 50% / 70%; }
+    @media (max-width: 660px) {
+        h1 { font-size: 20px; }
+    }
+}

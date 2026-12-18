@@ -1,0 +1,9 @@
+Control Gallery
+===============
+
+WinForms and Blazor Hybrid on .NET 10. Standard, Sketchy and Matrix each
+support light and dark mode. Open src/ControlGallery.sln to run the gallery.
+
+To use a theme in another app, start with "Reuse a theme in another project"
+in AGENTS.md. It includes a working Matrix dark example, a file list for
+each theme and instructions for the optional falling code effect.
