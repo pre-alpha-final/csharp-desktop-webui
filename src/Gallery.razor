@@ -1,0 +1,173 @@
+@inject WindowTheme Theme
+@implements IDisposable
+
+<div class="gallery @(dark ? "dark" : "") @(compact ? "compact" : "") @(animate ? "" : "still")"
+     style="--accent:@accent; --radius:@(radius)px">
+    <header>
+        <div class="bar">
+            <div class="logo" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+            <h1>Control gallery</h1>
+            <button class="reset" @onclick="Reset" title="Reset all controls" aria-label="Reset all controls">
+                <Icon Name="reset" Size="16" /><span>Reset all</span>
+            </button>
+            <div class="segments theme" role="group" aria-label="Color mode">
+                <button aria-pressed="@Pressed(!dark)" @onclick="() => SetTheme(false)" aria-label="Light mode"><Icon Name="sun" Size="16" /><span>Light</span></button>
+                <button aria-pressed="@Pressed(dark)" @onclick="() => SetTheme(true)" aria-label="Dark mode"><Icon Name="moon" Size="16" /><span>Dark</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main @key="resetVersion">
+        <section class="card">
+            <h2><i class="violet"><Icon Name="text" Size="20" /></i>Text inputs</h2>
+            <div class="stack">
+                <label>Name
+                    <span class="field"><Icon Name="user" /><input placeholder="Full name" @bind="name" @bind:event="oninput" /></span>
+                </label>
+                <div>
+                    <label for="password">Password</label>
+                    <div class="field">
+                        <Icon Name="lock" />
+                        <input id="password" type="@(reveal ? "text" : "password")" @bind="password" autocomplete="off" />
+                        <button class="icon" aria-label="@(reveal ? "Hide password" : "Show password")" @onclick="() => reveal = !reveal">
+                            <Icon Name="@(reveal ? "hidden" : "eye")" />
+                        </button>
+                    </div>
+                </div>
+                <label>Message
+                    <span class="field message">
+                        <textarea maxlength="120" placeholder="Type a message…" @bind="message" @bind:event="oninput"
+                                  class="@(bold ? "bold" : "") @(italic ? "italic" : "") @(underline ? "underline" : "")"
+                                  style="text-align:@alignment"></textarea>
+                        <small>@message.Length / 120</small>
+                    </span>
+                </label>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2><i class="blue"><Icon Name="selection" Size="20" /></i>Selection</h2>
+            <div class="stack">
+                <label>Language
+                    <span class="field select">
+                        <Icon Name="globe" />
+                        <select @bind="language">
+                            @foreach (var item in Languages) { <option>@item</option> }
+                        </select>
+                        <Icon Name="down" Size="16" />
+                    </span>
+                </label>
+                <fieldset>
+                    <legend>Size</legend>
+                    <div class="options">
+                        @foreach (var item in Sizes)
+                        {
+                            <label><input type="radio" name="size" checked="@(size == item)" @onchange="() => size = item" />@item</label>
+                        }
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>Formatting</legend>
+                    <div class="options">
+                        <label><input type="checkbox" @bind="bold" />Bold</label>
+                        <label><input type="checkbox" @bind="italic" />Italic</label>
+                        <label><input type="checkbox" @bind="underline" />Underline</label>
+                    </div>
+                    <div class="sample @(bold ? "bold" : "") @(italic ? "italic" : "") @(underline ? "underline" : "")"
+                         style="text-align:@alignment; font-size:@(size == "Small" ? 13 : size == "Medium" ? 16 : 19)px">
+                        @(string.IsNullOrWhiteSpace(message) ? Greetings[language] : message)
+                    </div>
+                </fieldset>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2><i class="orange"><Icon Name="pointer" Size="20" /></i>Buttons</h2>
+            <div class="stack">
+                <div>
+                    <div class="caption">Actions</div>
+                    <div class="actions">
+                        <button class="primary" @onclick="ToggleRun" title="Run or pause the progress bar"><Icon Name="@(running ? "pause" : "play")" Size="16" />@(running ? "Pause" : "Run")</button>
+                        <button class="outline" @onclick="Copy" title="Copy the message or sample text"><Icon Name="copy" Size="16" />Copy</button>
+                        <button class="outline like" aria-label="Favorite" aria-pressed="@Pressed(liked)" @onclick="() => liked = !liked"><Icon Name="heart" /></button>
+                    </div>
+                </div>
+                <div>
+                    <div class="caption">Alignment</div>
+                    <div class="segments" role="group" aria-label="Text alignment">
+                        @foreach (var item in Alignments)
+                        {
+                            <button aria-pressed="@Pressed(alignment == item)" @onclick="() => alignment = item"><Icon Name="@item" Size="16" />@item</button>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <div class="caption">Quantity</div>
+                    <div class="stepper">
+                        <button disabled="@(quantity == 0)" @onclick="() => quantity--" aria-label="Decrease quantity"><Icon Name="minus" /></button>
+                        <output aria-live="polite">@quantity</output>
+                        <button disabled="@(quantity == 99)" @onclick="() => quantity++" aria-label="Increase quantity"><Icon Name="plus" /></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2><i class="teal"><Icon Name="sliders" Size="20" /></i>Appearance</h2>
+            <div class="stack">
+                <div>
+                    <div class="caption">Accent color</div>
+                    <div class="swatches" role="group" aria-label="Accent color">
+                        @foreach (var color in Colors)
+                        {
+                            <button style="--swatch:@color.Value" aria-label="@color.Key" title="@color.Key"
+                                    aria-pressed="@Pressed(accent == color.Value)" @onclick="() => accent = color.Value">
+                                @if (accent == color.Value) { <Icon Name="tick" Size="16" /> }
+                            </button>
+                        }
+                    </div>
+                </div>
+                <label>
+                    <span class="row">Corner radius <output>@radius px</output></span>
+                    <input type="range" min="0" max="20" @bind="radius" @bind:event="oninput" style="--fill:@(radius * 5)%" />
+                </label>
+                <div class="toggles">
+                    <label class="row">Animations<input type="checkbox" role="switch" @bind="animate" /></label>
+                    <label class="row">Compact mode<input type="checkbox" role="switch" @bind="compact" /></label>
+                </div>
+            </div>
+        </section>
+
+        <Calendar />
+
+        <section class="card">
+            <h2><i class="yellow"><Icon Name="pulse" Size="20" /></i>Feedback</h2>
+            <div class="stack">
+                <div>
+                    <div class="caption">Status</div>
+                    <div class="statuses" role="group" aria-label="Notification status">
+                        @foreach (var item in Alerts.Keys)
+                        {
+                            <button class="@item" aria-pressed="@Pressed(item == status)" @onclick="() => status = item">@item</button>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <label class="row" for="progress">Progress <span>@progress%</span></label>
+                    <progress id="progress" max="100" value="@progress"></progress>
+                </div>
+                <div>
+                    <div class="notice @status" role="status"><Icon Name="@status" />@Alerts[status]</div>
+                    <button class="outline notify" @onclick="() => ShowToast(Alerts[status], status)"><Icon Name="bell" Size="16" />Show toast</button>
+                </div>
+            </div>
+        </section>
+    </main>
+    @if (toast is not null)
+    {
+        <div class="toast @toastType" role="status">
+            <Icon Name="@toastType" Size="20" />@toast
+            <button class="icon" aria-label="Dismiss notification" @onclick="() => toast = null"><Icon Name="close" /></button>
+        </div>
+    }
+</div>

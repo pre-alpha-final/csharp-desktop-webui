@@ -1,0 +1,44 @@
+<section class="card calendar">
+    <h2><i class="pink"><Icon Name="calendar" Size="20" /></i>Calendar</h2>
+    <div class="month">
+        <strong aria-live="polite">@month.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</strong>
+        <button class="link" @onclick="Today">Today</button>
+        <button class="icon" aria-label="Previous month" disabled="@(month.Year == 1 && month.Month == 1)" @onclick="() => Move(-1)"><Icon Name="prev" Size="16" /></button>
+        <button class="icon" aria-label="Next month" disabled="@(month.Year == 9999 && month.Month == 12)" @onclick="() => Move(1)"><Icon Name="next" Size="16" /></button>
+    </div>
+    <div class="days">
+        @foreach (var day in Weekdays)
+        {
+            <span>@day</span>
+        }
+        @for (int i = 0; i < 42; i++)
+        {
+            var number = month.DayNumber - ((int)month.DayOfWeek + 6) % 7 + i;
+            if (number < 0 || number > DateOnly.MaxValue.DayNumber)
+            {
+                <span></span>
+                continue;
+            }
+            var date = DateOnly.FromDayNumber(number);
+            <button class="@(date.Month != month.Month ? "muted" : "")"
+                    aria-label="@date.ToLongDateString()" aria-pressed="@((date == selected).ToString().ToLowerInvariant())"
+                    aria-current="@(date == DateOnly.FromDateTime(DateTime.Today) ? "date" : null)"
+                    @onclick="() => SelectDay(date)">@date.Day</button>
+        }
+    </div>
+</section>
+
+@code {
+    private static readonly string[] Weekdays = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+    private DateOnly selected;
+    private DateOnly month;
+
+    protected override void OnInitialized() => Today();
+    private void Today() => SelectDay(DateOnly.FromDateTime(DateTime.Today));
+    private void Move(int delta) => month = month.AddMonths(delta);
+    private void SelectDay(DateOnly day)
+    {
+        selected = day;
+        month = new DateOnly(day.Year, day.Month, 1);
+    }
+}
